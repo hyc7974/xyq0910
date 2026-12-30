@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>致予我们的故事</title>
+
+    <style>
+
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(to bottom, #000011, #000033);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "微软雅黑",sans-serif;
+            background-color: transparent;
+            color: #fff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .section-1 {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 2rem;
+            color: #ff6b81;
+            background-color: transparent;
+        }
+
+        .header-text {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 60px;
+        }
+
+        .header-text h1 {
+            font-size: 2.5rem;
+            color: #ff6b81;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .header-text p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .photo-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .photo-card {
+            width: 220px;
+            height: 220px;
+            background: #fff;
+            padding: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+            cursor: pointer;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-card:hover {
+            transform: scale(1,1) rotate(0deg) !important;
+            z-index: 10;
+            box-shadow: 0 15px 30px rgba(255, 107, 129, 0.3);
+        }
+
+        .photo-card:nth-child(1) { transform: rotate(-4deg); }
+        .photo-card:nth-child(2) { transform: rotate(3deg); margin-top: 15px; }
+        .photo-card:nth-child(3) { transform: rotate(-2deg); }
+
+        .photo-card:nth-child(4) { transform: rotate(5deg); }
+        .photo-card:nth-child(5) { transform: rotate(-3deg); margin-top: 10px; }
+        .photo-card:nth-child(6) { transform: rotate(4deg); }
+
+        .photo-card:nth-child(7) { transform: rotate(-5deg); }
+        .photo-card:nth-child(8) { transform: rotate(3deg); margin-top: 20px; }
+
+#puzzle-wrapper {
+    height: 260vh;
+}
+
+/* --- 第二部分：拼图样式 --- */
+.section-2 {
+    height: 100vh;
+    width: 100%;
+    background-color: transparent; 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position:sticky;
+    top: 0;
+}
+
+.scroll-title {
+    font-size: 2rem;
+    color: #8b4513;
+    margin-bottom: 30px;
+    z-index: 10;
+}
+
+/* 拼图网格：4行4列 */
+/* 拼图网格 */
+.puzzle-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 5px;
+    width: 80vmin;
+    height: 80vmin;
+    perspective: 1000px;
+}
+
+/* 单个拼图块 (现在的 div) */
+.puzzle-piece {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    overflow: hidden; /* 防止图片溢出 */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    
+    opacity: 0;
+    transform: translate3d(var(--random-x), var(--random-y), 200px) rotate(var(--random-rotate)) scale(0.5);
+    transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* 拼图完成状态 */
+.puzzle-piece.active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+}
+
+/* 确保图片填满格子 */
+.puzzle-piece img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 图片裁剪填满，不变形 */
+} 
+
+/* 拼图块悬停晃动效果 */
+.puzzle-piece:hover {
+    transform: rotate(5deg) scale(1.05) !important; 
+    z-index: 10 !important;
+    box-shadow: 0 15px 30px rgba(255, 107, 129, 0.3) !important;
+    transition: transform 0.3s ease !important;
+}
+
+.section-3 {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: transparent;
+    overflow: visible;
+    position: relative;
+    top: 0;
+}
+
+.heart-container {
+    position: relative;
+    width: 65vw;
+    height: 65vw;
+
+    max-width: 80vh;
+    max-height: 80vh;
+}
+
+.heart-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    object-fit: cover;
+    clip-path: polygon(50% 15%, 60% 0%, 80% 0%, 100% 20%, 100% 40%, 50% 100%, 0% 40%, 0% 20%, 20% 0%, 40% 0%);
+
+    transition: all 0.5s ease-out;
+    opacity: 0;
+    transform: translate(-50%,-50%) scale(0.5);
+}
+
+.animate-in {
+    animation: flyIn 1s ease-out forwards;
+}
+
+@keyframes flyIn {
+    0% {
+        transform: translate(var(--smart-x),var(--smart-y)) scale(0.5);
+        opacity: 0;
+    }
+    100% {
+        transform: translate(-50%,-50%) scale(1);
+        opacity: 1;
+    }
+}
+
+.heart-img:nth-child(1) { width: 100%; height: 100%; z-index: 1; }
+
+.heart-img:nth-child(2) { width: 80%; height: 80%; z-index: 2; }
+
+.heart-img:nth-child(3) { width: 60%; height: 60%; z-index: 3; }
+
+.heart-img:nth-child(4) { width: 40%; height: 40%; z-index: 4; }
+
+.heart-img:nth-child(5) { width: 20%; height: 20%; z-index: 5; }
+
+.music-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 999;
+    transition: background 0.3s;
+}
+.music-btn:hover {
+    background: rgba(0,0,0,0.8);
+}
+
+#fireworks {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+    </style>
+</head>
+    <body>
+
+        <canvas id="starCanvas"></canvas>
+
+        <section class="section-1">
+            <div class="header-text">
+            <h1>我们的独家记忆</h1>
+            <p>每一张，都是我最喜欢的瞬间</p>
+            </div>
+            
+            <div class="photo-grid">
+
+                <div class="photo-card"><img src="photos/6.jpg" alt="回忆1"></div>
+                <div class="photo-card"><img src="photos/12.jpg" alt="回忆2"></div>
+                <div class="photo-card"><img src="photos/14.jpg" alt="回忆3"></div>
+
+                <div class="photo-card"><img src="photos/16.jpg" alt="回忆4"></div>
+                <div class="photo-card"><img src="photos/19.jpg" alt="回忆5"></div>
+                <div class="photo-card"><img src="photos/20.jpg" alt="回忆6"></div>
+
+                <div class="photo-card"><img src="photos/21.jpg" alt="回忆7"></div>
+                <div class="photo-card"><img src="photos/22.jpg" alt="回忆8"></div>
+            
+            </div>
+        </section>
+
+
+<div id="puzzle-wrapper">
+        <section class="section-2" id="puzzle-section">
+        <h2 class="scroll-title">记忆拼图</h2>
+
+            <div class="puzzle-container" id="puzzle-grid">
+
+                <div class="puzzle-piece"><img src="photos/1.jpg" alt="回忆9"></div>
+                <div class="puzzle-piece"><img src="photos/2.jpg" alt="回忆10"></div>
+                <div class="puzzle-piece"><img src="photos/3.jpg" alt="回忆11"></div>
+                <div class="puzzle-piece"><img src="photos/4.jpg" alt="回忆12"></div>
+
+                <div class="puzzle-piece"><img src="photos/5.jpg" alt="回忆13"></div>
+                <div class="puzzle-piece"><img src="photos/8.jpg" alt="回忆14"></div>
+                <div class="puzzle-piece"><img src="photos/9.jpg" alt="回忆15"></div>
+                <div class="puzzle-piece"><img src="photos/10.jpg" alt="回忆16"></div>
+
+                <div class="puzzle-piece"><img src="photos/11.jpg" alt="回忆17"></div>
+                <div class="puzzle-piece"><img src="photos/18.jpg" alt="回忆18"></div>
+                <div class="puzzle-piece"><img src="photos/24.jpg" alt="回忆19"></div>
+                <div class="puzzle-piece"><img src="photos/25.jpg" alt="回忆20"></div>
+
+                <div class="puzzle-piece"><img src="photos/26.jpg" alt="回忆21"></div>
+                <div class="puzzle-piece"><img src="photos/27.jpg" alt="回忆22"></div>
+                <div class="puzzle-piece"><img src="photos/28.jpg" alt="回忆23"></div>
+                <div class="puzzle-piece"><img src="photos/29.jpg" alt="回忆24"></div>
+
+            </div>
+    </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const wrapper = document.getElementById('puzzle-wrapper');
+    const pieces = document.querySelectorAll('.puzzle-piece');
+
+    // 1. 初始化：随机散落位置（不变）
+    pieces.forEach((piece) => {
+        piece.style.setProperty('--random-x', `${(Math.random() - 0.5) * 300}px`);
+        piece.style.setProperty('--random-y', `${(Math.random() - 0.5) * 300}px`);
+        piece.style.setProperty('--random-rotate', `${(Math.random() - 0.5) * 90}deg`);
+    });
+
+    // 2. 监听滚动
+    window.addEventListener('scroll', function () {
+        const rect = wrapper.getBoundingClientRect();
+        const vh = window.innerHeight;
+
+        // 总滚动空间 = 容器高度 - 一屏（这段就是"吸顶期间可滑的距离"）
+        const totalScroll = wrapper.offsetHeight - vh;
+
+        // 关键：rect.top = 0 时（第二部分刚好完全铺满屏幕）progress 才 = 0
+        // 之前 rect.top 还是正值时，progress 一直是 0，照片不会动
+        let progress = -rect.top / totalScroll;
+        progress = Math.max(0, Math.min(1, progress));
+
+        // 3. 按进度依次放飞
+        pieces.forEach((piece, i) => {
+            const triggerPoint = (i + 1) / (pieces.length + 1);
+            piece.classList.toggle('active', progress >= triggerPoint);
+        });
+    });
+});
+</script>
+
+<section class="section-3">
+    <div class="heart-container">
+        <img src="photos/7.jpg" class="heart-img">
+        <img src="photos/15.jpg" class="heart-img">
+        <img src="photos/13.jpg" class="heart-img">
+        <img src="photos/17.jpg" class="heart-img">
+        <img src="photos/23.jpg" class="heart-img">
+    </div>
+</section>
+
+
+<script>
+
+const heartSection = document.querySelector('.section-3');
+const hearts = document.querySelectorAll('.heart-img');
+
+let heartProgress = 0; 
+const totalSteps = 5;  
+
+window.addEventListener('wheel', (e) => {
+    const rect = heartSection.getBoundingClientRect();
+    
+    const isSection3Visible = rect.top <= 50 && rect.bottom >= window.innerHeight - 50;
+
+    if (isSection3Visible) {
+        
+        const isScrollingDown = e.deltaY > 0; 
+        const isScrollingUp = e.deltaY < 0;   
+
+        const shouldReleaseDown = isScrollingDown && heartProgress >= 1;
+        
+        const shouldReleaseUp = isScrollingUp && heartProgress <= 0;
+
+        if (shouldReleaseDown || shouldReleaseUp) {
+            return; 
+        }
+
+        e.preventDefault(); 
+
+        const scrollDirection = isScrollingDown ? 1 : -1;
+        heartProgress += scrollDirection * 0.2;
+        heartProgress = Math.max(0, Math.min(1, heartProgress));
+
+        hearts.forEach((heart, index) => {
+            const triggerPoint = (index + 1) / totalSteps;
+            if (heartProgress >= triggerPoint) {
+                heart.style.opacity = '1';
+                heart.style.transform = 'translate(-50%, -50%) scale(1)';
+            } else {
+                heart.style.opacity = '0';
+                heart.style.transform = 'translate(-50%, -50%) scale(0.5)';
+            }
+        });
+    }
+}, { passive: false }); 
+
+</script>
+
+        <!-- 上面是你原来的 HTML 内容 -->
+
+    <!-- 【加在这里】星空逻辑 -->
+    <script>
+        // 获取 canvas 和上下文
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 设置 canvas 尺寸
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 星星类
+        class Star {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.opacity = Math.random();
+                this.fadeSpeed = Math.random() * 0.02 + 0.005;
+                this.direction = Math.random() > 0.5 ? 1 : -1;
+            }
+            update() {
+                this.opacity += this.fadeSpeed * this.direction;
+                if (this.opacity > 1 || this.opacity < 0.2) this.direction *= -1;
+                this.opacity = Math.max(0.2, Math.min(1, this.opacity));
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // 流星类
+        class Meteor {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -50;
+                this.length = Math.random() * 80 + 50;
+                this.speed = Math.random() * 10 + 5;
+                this.angle = Math.PI / 4;
+                this.opacity = 1;
+                this.active = false;
+            }
+            update() {
+                if (!this.active) {
+                    if (Math.random() < 0.005) this.active = true;
+                    return;
+                }
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                this.opacity -= 0.01;
+                if (this.x > canvas.width + 50 || this.y > canvas.height + 50 || this.opacity <= 0) this.reset();
+            }
+            draw() {
+                if (!this.active) return;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x - Math.cos(this.angle) * this.length, this.y - Math.sin(this.angle) * this.length);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        // 创建星星和流星
+        const stars = [];
+        const meteors = [];
+        const starCount = 200; // 星星数量
+        const meteorCount = 5; // 流星数量
+
+        for (let i = 0; i < starCount; i++) stars.push(new Star());
+        for (let i = 0; i < meteorCount; i++) meteors.push(new Meteor());
+
+        // 动画循环
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => { star.update(); star.draw(); });
+            meteors.forEach(meteor => { meteor.update(); meteor.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+        <audio id="bgm" src="BGM.mp3" loop preload="auto"></audio>
+
+        <button id="musicBtn" class="music-btn">♪</button>
+
+    <script>
+        const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('musicBtn');
+
+musicBtn.addEventListener('click', () => {
+    if (bgm.paused) {
+        bgm.play();
+        musicBtn.textContent = '❚❚';
+    } else {
+        bgm.pause();
+        musicBtn.textContent = '♪';
+    }
+});
+    </script>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+    // 获取礼花专属的 canvas 和上下文
+const fwCanvas = document.getElementById('fireworks');
+const fwCtx = fwCanvas.getContext('2d');
+
+function resize() {
+    fwCanvas.width = window.innerWidth;
+    fwCanvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const particles = [];
+const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3'];
+
+// 画左边的礼炮筒
+function drawLeftCannon() {
+    const x = 60;
+    const y = fwCanvas.height - 80;
+    
+    fwCtx.save();
+    fwCtx.translate(x, y);
+    fwCtx.rotate(Math.PI / 4); 
+    
+    fwCtx.fillStyle = '#ff6b6b';
+    fwCtx.fillRect(-15, -60, 30, 60);
+    
+    fwCtx.fillStyle = '#feca57';
+    fwCtx.fillRect(-18, -70, 36, 15);
+    
+    fwCtx.fillStyle = '#fff';
+    fwCtx.fillRect(-15, -45, 30, 8);
+    fwCtx.fillRect(-15, -25, 30, 8);
+    
+    fwCtx.restore();
+}
+
+// 画右边的礼炮筒
+function drawRightCannon() {
+    const x = fwCanvas.width - 60;
+    const y = fwCanvas.height - 80;
+    
+    fwCtx.save();
+    fwCtx.translate(x, y);
+    fwCtx.rotate(-Math.PI / 4); 
+    
+    fwCtx.fillStyle = '#48dbfb';
+    fwCtx.fillRect(-15, -60, 30, 60);
+    
+    fwCtx.fillStyle = '#feca57';
+    fwCtx.fillRect(-18, -70, 36, 15);
+    
+    fwCtx.fillStyle = '#fff';
+    fwCtx.fillRect(-15, -45, 30, 8);
+    fwCtx.fillRect(-15, -25, 30, 8);
+    
+    fwCtx.restore();
+}
+
+// 发射纸屑
+function shoot() {
+    const leftX = 60;
+    const leftY = fwCanvas.height - 140;
+    for (let i = 0; i < 40; i++) {
+        const angle = -Math.PI / 4 + (Math.random() - 0.5) * 0.8;
+        const speed = Math.random() * 8 + 5;
+        particles.push({
+            x: leftX, y: leftY,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            life: 80 + Math.random() * 40,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: Math.random() * 8 + 4,
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.3,
+            shape: Math.random() > 0.5 ? 'rect' : 'circle'
+        });
+    }
+    
+    const rightX = fwCanvas.width - 60;
+    const rightY = fwCanvas.height - 140;
+    for (let i = 0; i < 40; i++) {
+        const angle = -3 * Math.PI / 4 + (Math.random() - 0.5) * 0.8;
+        const speed = Math.random() * 8 + 5;
+        particles.push({
+            x: rightX, y: rightY,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            life: 80 + Math.random() * 40,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: Math.random() * 8 + 4,
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.3,
+            shape: Math.random() > 0.5 ? 'rect' : 'circle'
+        });
+    }
+}
+
+// 动画循环
+function animate() {
+    fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+    
+    drawLeftCannon();
+    drawRightCannon();
+    
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15; 
+        p.vx *= 0.99; 
+        p.rotation += p.rotationSpeed;
+        p.life--;
+        
+        fwCtx.save();
+        fwCtx.translate(p.x, p.y);
+        fwCtx.rotate(p.rotation);
+        fwCtx.globalAlpha = Math.min(1, p.life / 30);
+        fwCtx.fillStyle = p.color;
+        
+        if (p.shape === 'rect') {
+            fwCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        } else {
+            fwCtx.beginPath();
+            fwCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            fwCtx.fill();
+        }
+        
+        fwCtx.restore();
+        
+        if (p.life <= 0) particles.splice(i, 1);
+    }
+    requestAnimationFrame(animate);
+}
+animate();
+
+// 自动定时发射
+setInterval(shoot, 1500);
+shoot();
+</script>
+
+    </body>
+</html>
