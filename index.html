@@ -379,50 +379,60 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 <script>
-
 const heartSection = document.querySelector('.section-3');
 const hearts = document.querySelectorAll('.heart-img');
 
-let heartProgress = 0; 
-const totalSteps = 5;  
+let heartProgress = 0;
+const totalSteps = 5;
 
-window.addEventListener('wheel', (e) => {
+// 区块是否在视口内（放宽判断，兼容小屏）
+function isSectionVisible() {
     const rect = heartSection.getBoundingClientRect();
-    
-    const isSection3Visible = rect.top <= 50 && rect.bottom >= window.innerHeight - 50;
+    return rect.top <= window.innerHeight * 0.3 && rect.bottom >= window.innerHeight * 0.3;
+}
 
-    if (isSection3Visible) {
-        
-        const isScrollingDown = e.deltaY > 0; 
-        const isScrollingUp = e.deltaY < 0;   
+// 核心逻辑：方向 1=下/上滑推进，-1=反向
+function stepHeart(direction) {
+    if (!isSectionVisible()) return;
+    if ((direction === 1 && heartProgress >= 1) || (direction === -1 && heartProgress <= 0)) return;
 
-        const shouldReleaseDown = isScrollingDown && heartProgress >= 1;
-        
-        const shouldReleaseUp = isScrollingUp && heartProgress <= 0;
+    heartProgress += direction * 0.2;
+    heartProgress = Math.max(0, Math.min(1, heartProgress));
 
-        if (shouldReleaseDown || shouldReleaseUp) {
-            return; 
+    hearts.forEach((heart, index) => {
+        const triggerPoint = (index + 1) / totalSteps;
+        if (heartProgress >= triggerPoint) {
+            heart.style.opacity = '1';
+            heart.style.transform = 'translate(-50%, -50%) scale(1)';
+        } else {
+            heart.style.opacity = '0';
+            heart.style.transform = 'translate(-50%, -50%) scale(0.5)';
         }
+    });
+}
 
-        e.preventDefault(); 
+// 电脑：鼠标滚轮
+window.addEventListener('wheel', (e) => {
+    if (!isSectionVisible()) return;
+    e.preventDefault();
+    stepHeart(e.deltaY > 0 ? 1 : -1);
+}, { passive: false });
 
-        const scrollDirection = isScrollingDown ? 1 : -1;
-        heartProgress += scrollDirection * 0.2;
-        heartProgress = Math.max(0, Math.min(1, heartProgress));
+// 手机：手指滑动
+let touchStartY = 0;
+window.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches[0].clientY;
+}, { passive: true });
 
-        hearts.forEach((heart, index) => {
-            const triggerPoint = (index + 1) / totalSteps;
-            if (heartProgress >= triggerPoint) {
-                heart.style.opacity = '1';
-                heart.style.transform = 'translate(-50%, -50%) scale(1)';
-            } else {
-                heart.style.opacity = '0';
-                heart.style.transform = 'translate(-50%, -50%) scale(0.5)';
-            }
-        });
+window.addEventListener('touchmove', (e) => {
+    if (!isSectionVisible()) return;
+    const deltaY = touchStartY - e.touches[0].clientY;
+    if (Math.abs(deltaY) > 40) {   // 滑动超过40px才推进一格，防误触
+        e.preventDefault();
+        stepHeart(deltaY > 0 ? 1 : -1);
+        touchStartY = e.touches[0].clientY;
     }
-}, { passive: false }); 
-
+}, { passive: false });
 </script>
 
         <!-- 上面是你原来的 HTML 内容 -->
