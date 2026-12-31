@@ -8,14 +8,11 @@
     <style>
 
         #starCanvas {
-            position: fixed;      /* 关键：从 absolute 改成 fixed */
+            position: absolute;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;          /* 或者 0，保证在最底层 */
-            pointer-events: none; /* 不挡住点击和滑动 */
-}
+            z-index: -1;
+        }
 
         * {
             margin: 0;
