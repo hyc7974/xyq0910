@@ -8,10 +8,13 @@
     <style>
 
         #starCanvas {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
+            width: 100%;
+            height: 100%;
             z-index: -1;
+            background: linear-gradient(to bottom, #000011, #000033);
         }
 
         * {
@@ -442,13 +445,9 @@ window.addEventListener('touchmove', (e) => {
 
         // 设置 canvas 尺寸
         function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
 
@@ -687,12 +686,6 @@ animate();
 setInterval(shoot, 1500);
 shoot();
 </script>
-
-
-
-
-
-
 
     </body>
 </html>
